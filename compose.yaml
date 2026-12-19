@@ -1,0 +1,9 @@
+services:
+  research:
+    image: research-cv:cu128-sm75
+    platform: linux/amd64
+    build:
+      context: .
+    gpus: all
+    network_mode: none
+    user: research

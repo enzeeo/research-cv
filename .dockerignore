@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!.python-version
+!pyproject.toml
+!uv.lock
+!scripts/
+scripts/**
+!scripts/build_gsplat.py
+!scripts/verify_environment.py
+!tests/
+tests/**
+!tests/test_smoke.py

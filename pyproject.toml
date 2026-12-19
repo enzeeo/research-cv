@@ -1,0 +1,50 @@
+[project]
+name = "research-cv"
+version = "0.1.0"
+description = "Isolated Gaussian splatting research environment"
+requires-python = "==3.12.*"
+dependencies = [
+    "gsplat==1.5.3",
+    "lpips==0.1.4",
+    "matplotlib==3.10.8",
+    "mlflow==3.18.2",
+    "modal==1.7.1",
+    "ninja==1.13.0",
+    "numpy==2.2.6",
+    "open3d==0.19.0",
+    "opencv-python-headless==4.12.0.88",
+    "pandas==2.3.3",
+    "pillow==12.1.1",
+    "pycolmap==3.13.0",
+    "scipy==1.15.3",
+    "setuptools==80.9.0",
+    "torch==2.10.0+cu128",
+    "torchmetrics==1.9.0",
+    "torchvision==0.25.0+cu128",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.0.2",
+    "ruff==0.15.4",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
