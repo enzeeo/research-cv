@@ -34,6 +34,32 @@ docker compose run --rm research python -m pytest -p no:cacheprovider -v
 docker compose run --rm research /bin/bash
 ```
 
+## Local sandbox smoke test
+
+With Docker Desktop running and the research image already cached, run these from the project directory.
+
+```powershell
+./scripts/test_local_sandbox.ps1 -Mode isolated
+./scripts/test_local_sandbox.ps1 -Mode pressure
+./scripts/test_local_sandbox.ps1 -Mode gpu
+```
+
+Each mode launches a short-lived offline container with synthetic read-only input and a fresh writable output directory under `../experiments/`. The isolation probe checks path access, privilege settings, outbound routing and the effective CPU, RAM and swap limits. The pressure probe verifies that a one-CPU quota throttles two CPU-bound processes and that a 128 MiB container cap stops a synthetic allocation that exceeds it. The GPU probe exposes one device and exercises one small gsplat forward and backward pass. Short GPU measurements verify passthrough and provide a sample of usage. Checking the sustained 80% target requires profiling the actual reconstruction stages.
+
+The probe uses the smaller of the host policy and 80% of the Docker engine's available resources. It uses the cached image without building or pulling. Ordinary Compose commands continue to use the original environment verification service. The synthetic probe validates the launch profile used by the smoke script, while integration into the experiment dispatcher is still pending.
+
+## How the references feed implementation
+
+|Build step|Reference to use|Implementation decision|
+|---|---|---|
+|COLMAP camera and mesh baseline|Original Gaussian Splatting conversion script and the local COLMAP survey|Use the conversion script as a sequencing reference and write a fresh walkaround driver. Split footage before fitting, verify a CUDA-enabled dense COLMAP build on a fixture, and fuse supported geometry into an Open3D mesh.|
+|Appearance baseline|gsplat|Use the pinned native rasterizer. Build the local camera adapter and training loop around metric poses and held-out frame IDs.|
+|Visual evaluation|NerfBaselines|Adapt explicit split lists and per-view reports. Use fixed car crops and separate damage checks.|
+|Research orchestration|AutoResearchClaw, autoresearch and agent-orchestrator|Use reviewed stage handoffs, fixed comparison budgets, and scoped worker diffs. Keep the sandbox in the launcher and the scoring in the benchmark.|
+|Later cloud dispatch|Paperclip and Modal examples|Use the transaction pattern for spend checks and the run-scoped checkpoint and timeout patterns. Cloud work stays outside the local test.|
+
+The [pinned reference review](../memory/sources/20261219T100435Z-codex-phase1-references.md) records the exact source files, revisions and license findings. Link the relevant finding from each engineering assignment. Treat the original Gaussian Splatting implementation as a study reference and keep its code outside our candidate.
+
 ## Versions and image design
 
 - Ubuntu 24.04 amd64, uv 0.14.0, Python 3.12.12, PyTorch
