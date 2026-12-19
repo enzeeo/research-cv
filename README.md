@@ -48,6 +48,94 @@ Each mode launches a short-lived offline container with synthetic read-only inpu
 
 The probe uses the smaller of the host policy and 80% of the Docker engine's available resources. It uses the cached image without building or pulling. Ordinary Compose commands continue to use the original environment verification service. The synthetic probe validates the launch profile used by the smoke script, while integration into the experiment dispatcher is still pending.
 
+## Herdr synthetic handoff
+
+Run the launcher from the coordinator's native Windows Herdr space with Docker
+Desktop running and the prior smoke-test image cached. The Herdr App executable
+lists spaces and tabs. Use the ID of the coordinator's local Windows space.
+
+```powershell
+$winps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\herdr_handoff.ps1 -Action Probe
+& "$env:LOCALAPPDATA\Programs\herdr-app\herdr-app.exe" ls
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\herdr_handoff.ps1 -Action Launch -Space '<space ID>'
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\herdr_handoff.ps1 -Action Collect -Assignment '<printed assignment ID>'
+```
+
+Run `Collect` after the worker tab finishes. The launcher starts a named tab
+with one fixed command and gives the container a read-only synthetic input
+directory and a fresh output directory. The container uses the pinned smoke-test
+image and offline CPU-only profile. `Collect` checks the staged file hashes,
+container exit, deadline, record identity, receipt, links and named tab. It
+writes one acceptance receipt under `../experiments/<assignment ID>/`. The
+coordinator publishes the validated handoff to shared memory before routing.
+
+The process-scoped policy applies to the launcher and its tab child. It leaves
+the saved execution policy unchanged. The [native retest](../memory/decisions/20261219T112109Z-codex-herdr-policy-retest.md)
+verified this deterministic route. Real worker and scout routes have separate
+permission and transport checks.
+
+### Claude Code synthetic handoff
+
+With an existing signed-in Claude Code installation and the Herdr window open,
+the coordinator can run the fixed synthetic verifier demonstration from this
+directory. Use `LaunchInteractive` to open the native Claude Code interface.
+Once Claude's prompt is ready, send the staged task to the returned terminal ID.
+
+```powershell
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\herdr_claude_demo.ps1 -Action LaunchInteractive -Space '<space ID>'
+$hc = "$env:LOCALAPPDATA\Programs\herdr-core\hc.exe"
+$task = Get-Content -Raw -Encoding UTF8 -LiteralPath '../experiments/<assignment ID>/interactive-task.txt'
+& $hc send --if idle '<terminal ID>' $task
+& $hc wait '<terminal ID>'
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\herdr_claude_demo.ps1 -Action Collect -Assignment '<assignment ID>'
+```
+
+Collection leaves the interactive CLI open. The tab shows the prompt, tool
+activity and reply. Use the scripted stream below when the coordinator needs
+the tool inventory and result as structured events.
+
+```powershell
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\herdr_claude_demo.ps1 -Action Launch -Space '<space ID>'
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\herdr_claude_demo.ps1 -Action Collect -Assignment '<printed assignment ID>'
+```
+
+Run collection after the tab prints that Claude Code finished the assignment.
+The launcher displays Claude's responses and leaves the process idle in its
+original tab with the session open for review. It sends one assignment only.
+Use Ctrl+C in that tab when you want to release the process. The demo checks
+the two model-facing tools for fixed fixture read and Markdown submission.
+The [accepted real handoff](../memory/decisions/20261219T112542Z-codex-claude-herdr-demo-result.md)
+records the checks and the outstanding OS-level and scout isolation work.
+
+### Native Windows worker isolation probe
+
+Run this synthetic diagnostic from `research-cv` in a trusted Windows desktop
+session. It uses installed executables and opens two local TCP listeners when
+the host has a usable non-loopback IPv4 address. It copies the Node, Claude and
+Codex binaries for the test, then removes the copies. It removes its temporary
+AppContainer profile and the synthetic file it creates in the host profile.
+It changes ACLs on fresh test data under `experiments`. Provide `-NodeExe` if
+Node is unavailable on PATH or in a running Codex desktop runtime.
+
+```powershell
+$winps = Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\test_windows_worker.ps1
+& $winps -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\scripts\test_windows_worker.ps1 -OptOutAllApplicationPackages
+```
+
+The coordinator checks each process token before execution and restricts inherited
+handles to closed input and an assigned diagnostic log. Agent invocations use
+`--version` with a synthetic profile and an explicit environment. Listener
+controls and probe logs are under `experiments/<run>/host`. An elapsed connect
+deadline describes the bounded observation for that endpoint.
+
+The standard profile can read data granted to Windows' All Application
+Packages group. Keep the probe out of the live Herdr dispatch path. Before
+admitting a research assignment, verify the strict filesystem boundary and
+tool-child behavior with a brokered provider turn. The public scout requires
+its own fresh context and an independently verified public-tool-only boundary.
+
 ## How the references feed implementation
 
 |Build step|Reference to use|Implementation decision|

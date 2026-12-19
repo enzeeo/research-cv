@@ -53,6 +53,8 @@ Local workers read only staged inputs for their assignment and write only to the
 
 ### Session boundaries
 
+For literature discovery, use the [paper scout](LIVE_WORKERS.md#verify-the-providers-and-search). Search arXiv and Hugging Face Papers by default. Specify CVPR, ICCV or WACV and a year for CVF Open Access proceedings. Keep the source type with each result. A preprint or listing alone does not establish peer review. Do not broaden failed searches to unrestricted web results. This discovery policy does not authorize downloads.
+
 - Keep the web scout separate from every workspace role. The local acquisition record links the public URL and staged file. The analyst links its evidence notes to that record. Paper and repository analysis may share one offline Sonnet session for a small pilot, with distinct records.
 - Give synthesis, hypothesis review, engineering, verification and evaluation fresh contexts for each trial. Hypothesis review can read the proposal and linked evidence. Engineering gets the approved spec and public fixtures. Evaluation gets frozen settings and outputs, with candidate labels hidden where practical and sealed checks restricted to scoring. Keep hypothesis review independent from authorship and implementation verification independent from engineering.
 - Let the geometry and visual evaluators work from the same run manifest with separate outputs. The diagnostician reads both reports after scoring and can run bounded diagnostic checks on permitted fixtures. The engineer owns any candidate patch proposed as a result.
